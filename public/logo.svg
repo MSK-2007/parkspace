@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="psGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <linearGradient id="psRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#064e3b" stop-opacity="0.3" />
+    </linearGradient>
+  </defs>
+  <!-- Background Disc with Subtle Radar Aura -->
+  <circle cx="24" cy="24" r="22" fill="#0b1120" stroke="url(#psRing)" stroke-width="1.8" />
+  <circle cx="24" cy="24" r="17" fill="#0f172a" stroke="#10b981" stroke-width="1" stroke-opacity="0.3" stroke-dasharray="3 3" />
+  
+  <!-- AI Orbit / Sphere Nodes -->
+  <circle cx="24" cy="5" r="2.5" fill="#10b981" />
+  <circle cx="43" cy="24" r="2" fill="#34d399" opacity="0.8" />
+  <circle cx="10" cy="36" r="1.8" fill="#10b981" opacity="0.6" />
+  
+  <!-- Inner Parking "P" Monogram -->
+  <path d="M18 33V15H26.5C29.5376 15 32 17.4624 32 20.5C32 23.5376 29.5376 26 26.5 26H22.5V33H18Z" fill="url(#psGlow)" />
+  <path d="M22.5 19V22H26C26.8284 22 27.5 21.3284 27.5 20.5C27.5 19.6716 26.8284 19 26 19H22.5Z" fill="#070b14" />
+</svg>
