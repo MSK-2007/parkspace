@@ -144,7 +144,7 @@ const Login = ({ onNavigateRegister, onLoginSuccess }) => {
           </form>
 
           {/* Switch to Register */}
-          <div className="mt-6 pt-4 border-t border-slate-800 text-center">
+          <div className="mt-6 pt-4 border-t border-slate-800 text-center space-y-2">
             <p className="text-xs text-slate-400">
               New driver on the network?{' '}
               <button
@@ -155,6 +155,24 @@ const Login = ({ onNavigateRegister, onLoginSuccess }) => {
                 Create Account
               </button>
             </p>
+
+            {/* Dedicated Gateway to Admin Login */}
+            <div className="pt-2">
+              <a
+                href="#/admin/login"
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (window.location.hash !== '#/admin/login') {
+                    window.location.hash = '#/admin/login';
+                  }
+                  window.dispatchEvent(new Event('hashchange'));
+                }}
+                className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-emerald-400 font-medium px-3 py-1.5 rounded-lg bg-navy-950 border border-slate-800 hover:border-emerald-500/30 transition-all"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Restricted Facility: Administrator Login</span>
+              </a>
+            </div>
           </div>
         </div>
 

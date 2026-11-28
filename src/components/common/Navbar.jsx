@@ -77,7 +77,10 @@ const Navbar = ({ onOpenProfileModal }) => {
             <span>Driver</span>
           </button>
           <button
-            onClick={() => currentUser?.role !== 'admin' && switchRole()}
+            onClick={() => {
+              window.location.hash = '#/admin/dashboard';
+              window.dispatchEvent(new Event('hashchange'));
+            }}
             className={`flex items-center gap-1 px-2.5 py-1 rounded-md font-medium transition-all ${
               currentUser?.role === 'admin'
                 ? 'bg-emerald-500 text-white shadow-sm'
@@ -85,7 +88,7 @@ const Navbar = ({ onOpenProfileModal }) => {
             }`}
           >
             <Shield className="w-3.5 h-3.5" />
-            <span>Admin</span>
+            <span>Admin Portal</span>
           </button>
         </div>
 

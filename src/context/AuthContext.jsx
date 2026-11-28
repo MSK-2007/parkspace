@@ -35,6 +35,19 @@ export const AuthProvider = ({ children }) => {
     return saved ? JSON.parse(saved) : DEMO_USERS.user;
   });
 
+  // Admin dedicated session state
+  const [adminSession, setAdminSession] = useState(() => {
+    try {
+      const sess = sessionStorage.getItem('parksphere_admin_session');
+      if (sess) return JSON.parse(sess);
+      const localSess = localStorage.getItem('parksphere_admin_session');
+      if (localSess) return JSON.parse(localSess);
+    } catch {
+      // ignore JSON parse error
+    }
+    return null;
+  });
+
   useEffect(() => {
     if (currentUser) {
       localStorage.setItem('parksphere_user', JSON.stringify(currentUser));
@@ -42,6 +55,19 @@ export const AuthProvider = ({ children }) => {
       localStorage.removeItem('parksphere_user');
     }
   }, [currentUser]);
+
+  // Sync admin session changes to storage
+  useEffect(() => {
+    if (adminSession) {
+      sessionStorage.setItem('parksphere_admin_session', JSON.stringify(adminSession));
+      if (adminSession.rememberMe) {
+        localStorage.setItem('parksphere_admin_session', JSON.stringify(adminSession));
+      }
+    } else {
+      sessionStorage.removeItem('parksphere_admin_session');
+      localStorage.removeItem('parksphere_admin_session');
+    }
+  }, [adminSession]);
 
   const login = (email, password) => {
     const trimmedEmail = email.trim().toLowerCase();
@@ -64,6 +90,91 @@ export const AuthProvider = ({ children }) => {
     const selected = role === 'admin' ? DEMO_USERS.admin : DEMO_USERS.user;
     setCurrentUser(selected);
     return { success: true, user: selected };
+  };
+
+  // Dedicated Admin Login with validation, environment variable support and error reporting
+  const adminLogin = (emailOrUsername, password, rememberMe = false) => {
+    const inputIdentifier = (emailOrUsername || '').trim();
+    const inputPassword = (password || '').trim();
+
+    // 1. Check for empty fields
+    if (!inputIdentifier && !inputPassword) {
+      return {
+        success: false,
+        error: 'Please enter your admin email and password.'
+      };
+    }
+    if (!inputIdentifier) {
+      return {
+        success: false,
+        error: 'Admin email or username is required.'
+      };
+    }
+    if (!inputPassword) {
+      return {
+        success: false,
+        error: 'Admin security password is required.'
+      };
+    }
+
+    // 2. Email format validation (if input contains @)
+    if (inputIdentifier.includes('@')) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(inputIdentifier)) {
+        return {
+          success: false,
+          error: 'Please enter a valid email address format (e.g., admin@parksphere.com).'
+        };
+      }
+    }
+
+    // 3. Expected credentials: from environment variables or fallback demo credentials
+    const expectedEmail = (import.meta.env.VITE_ADMIN_EMAIL || 'admin@parksphere.com').trim().toLowerCase();
+    const expectedPassword = import.meta.env.VITE_ADMIN_PASSWORD || 'Admin@123';
+
+    const normalizedInputId = inputIdentifier.toLowerCase();
+    const isEmailOrUsernameMatch =
+      normalizedInputId === expectedEmail ||
+      normalizedInputId === 'admin' ||
+      normalizedInputId === 'admin@parksphere.com';
+
+    const isPasswordMatch = inputPassword === expectedPassword;
+
+    if (!isEmailOrUsernameMatch || !isPasswordMatch) {
+      return {
+        success: false,
+        error: 'Invalid administrator credentials. Please check your credentials or use the demo credentials provided below.'
+      };
+    }
+
+    // 4. Create persistent session
+    const sessionData = {
+      id: 'adm-001',
+      name: 'System Administrator',
+      email: expectedEmail,
+      role: 'admin',
+      facility: 'ParkSphere Hub Bengaluru - Terminal 1 & 2',
+      avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=250',
+      loginTimestamp: new Date().toISOString(),
+      rememberMe: Boolean(rememberMe)
+    };
+
+    setAdminSession(sessionData);
+
+    // Also update currentUser to admin role for full parity if user navigates across
+    setCurrentUser(DEMO_USERS.admin);
+
+    return {
+      success: true,
+      session: sessionData
+    };
+  };
+
+  // Dedicated Admin Logout
+  const adminLogout = () => {
+    setAdminSession(null);
+    sessionStorage.removeItem('parksphere_admin_session');
+    localStorage.removeItem('parksphere_admin_session');
   };
 
   const register = (userData) => {
@@ -105,6 +216,10 @@ export const AuthProvider = ({ children }) => {
       value={{
         currentUser,
         isAuthenticated: !!currentUser,
+        adminSession,
+        isAdminAuthenticated: !!adminSession,
+        adminLogin,
+        adminLogout,
         login,
         loginDemo,
         register,

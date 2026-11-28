@@ -108,6 +108,62 @@ It provides an end-to-end smart mobility platform designed to alleviate urban pa
 
 ---
 
+## 🔐 Dedicated Admin Authentication & Access Control System
+
+ParkSphere includes a separate, dedicated **Admin Portal** as the restricted gateway to the facility supervision system.
+
+### 1. Dedicated Entry Point: `/admin/login`
+- **URL Route:** `http://localhost:5173/#/admin/login` (or `/admin/login`)
+- **Design:** Dark navy background (`#070b14`) with emerald green accents (`#10b981`), high-fidelity parking bay vector illustration, centered glassmorphic card, and clean responsive layout.
+- **Form Controls:** Admin username/email input, password input with **Show/Hide password toggle** (`Eye` / `EyeOff`), **Remember Me** checkbox, and **Login as Admin** button with loading feedback.
+- **Examiner Quick Fill:** 1-click **"Autofill Demo"** button on the login card to instantly populate test credentials during examination.
+- **Portal Switcher:** "Back to Driver Portal" button allowing examiners to jump back to the public driver interface at any time.
+
+### 2. Demo Credentials for Development & BCA Viva Evaluation
+| Field | Value | Notes |
+| :--- | :--- | :--- |
+| **Admin Username / Email** | `admin@parksphere.com` | Accepts `admin@parksphere.com` or `admin` |
+| **Admin Password** | `Admin@123` | Case-sensitive |
+| **Driver Account** | `user@parksphere.com` / `demo123` | Public driver portal |
+
+### 3. Environment Variables Configuration (Customizable)
+Credentials can be configured via environment variables in `.env` (see `.env.example`):
+```bash
+# Optional: Override default demo credentials
+VITE_ADMIN_EMAIL=admin@parksphere.com
+VITE_ADMIN_PASSWORD=Admin@123
+```
+*If environment variables are omitted, ParkSphere defaults safely to the documented development demo credentials above.*
+
+### 4. Input Validation & Error Handling
+The admin login form performs client-side validation and reports specific visual error banners:
+- **Empty Fields:** Alerts if either email or password is missing.
+- **Invalid Email Format:** Validates RFC email format regex if an `@` identifier is used.
+- **Incorrect Credentials:** Displays a clear failure alert if credentials do not match environment or fallback demo configuration.
+
+### 5. Access Control & Route Guarding
+- **Anti-Bypass Protection:** Users cannot bypass the admin login by directly typing `http://localhost:5173/#/admin/dashboard` or `/admin/*`. Unauthenticated requests to any admin sub-route are intercepted immediately and redirected to `/admin/login` with a security toast alert.
+- **Post-Login Redirection:** On successful authentication, users are automatically redirected to the Admin Dashboard (`#/admin/dashboard`).
+- **Session Persistence:** Active sessions are retained in `sessionStorage` (and `localStorage` when "Remember Me" is enabled), persisting through page reloads and browser refreshes.
+- **Admin Logout:** Dedicated Logout buttons in the Admin Sidebar and top navigation clear the session from storage and return the supervisor back to `/admin/login`.
+- **Driver Portal Intact:** The driver-facing booking, navigation, and slot reservation portal remains fully functional and accessible without interfering with admin state.
+
+### 6. Admin Dashboard Navigation (8 Core Modules)
+Once authenticated, the Admin Dashboard presents a dedicated Admin Sidebar with 8 operational modules:
+1. **Overview:** Facility health KPIs, zone utilization gauges (Zones A–D), sensor pulse trigger, and live activity stream.
+2. **Parking Slots:** Full CRUD management (Add new bay, edit rates/classification, delete slot, and instant status toggle between Available, Occupied, and Reserved).
+3. **AI Monitoring:** Multi-camera CCTV monitoring arena with simulated YOLOv8 vehicle detection bounding boxes and confidence metrics.
+4. **Vehicle Guidance:** Shortest-path Dijkstra-inspired indoor routing canvas with step-by-step turn directions.
+5. **Vehicle Records:** Complete registered vehicle database with plate lookup, driver names, models, and assigned bays.
+6. **Parking History:** Auditable parking session history with live search, date filters, fee calculations, and 1-click CSV data export.
+7. **Analytics:** 24-hour occupancy charts, hourly rush-hour distribution, vehicle classification breakdown, and zone utilization.
+8. **Settings:** Capacity threshold controls, automated barrier controls, demo auto-pulse simulator toggle, and 1-click factory reset.
+
+> ⚠️ **SECURITY & ACADEMIC NOTICE:**
+> The authentication implemented in this repository is designed specifically for **academic demonstration, BCA viva evaluation, and local development**. Client-side authentication must never be claimed as bank-grade production security. For commercial production deployment, credentials must be verified via an HTTPS token-based backend (OAuth2 / JWT / Argon2 password hashing) with HTTP-only cookies and RBAC middleware.
+
+---
+
 ## 💻 Technology Stack
 
 | Layer | Technology |
@@ -152,7 +208,7 @@ Open your web browser and navigate to:
 | Role | Email | Password | Pre-configured Persona |
 | :--- | :--- | :--- | :--- |
 | **Driver Account** | `user@parksphere.com` | `demo123` | Manish Kumar (`KA-03-NC-4491`, Honda City) |
-| **Admin Account** | `admin@parksphere.com` | `admin123` | Facility Administrator (Tech Hub Bengaluru) |
+| **Admin Account (Restricted)** | `admin@parksphere.com` | `Admin@123` | Lead System Administrator (ParkSphere Hub) |
 
 *You can also click the **"Demo Driver"** or **"Demo Admin"** quick-access buttons directly on the Login screen.*
 

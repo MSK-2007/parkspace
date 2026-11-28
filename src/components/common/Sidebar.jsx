@@ -75,6 +75,12 @@ const Sidebar = ({ activePage, setActivePage }) => {
   ];
 
   const handleNavClick = (id) => {
+    if (id === 'admin') {
+      window.location.hash = '#/admin/dashboard';
+      window.dispatchEvent(new Event('hashchange'));
+      setIsMobileOpen(false);
+      return;
+    }
     setActivePage(id);
     setIsMobileOpen(false);
   };
